@@ -1,0 +1,42 @@
+# Image module (CORe50) experiment configuration. All paths are relative to image_module/.
+seed: 42
+
+data:
+  raw_dir: data/raw/core50_128x128
+  derived_dir: data/derived
+  sessions: [1, 4, 7, 10]
+  frame_step: 10            # keep every 10th frame (by position) of each clip
+  objects_per_category: 5
+  # Official CORe50 order: category = (object_id - 1) // 5
+  categories: [plug_adapter, mobile_phone, scissors, light_bulb, can,
+               glass, ball, marker, cup, remote_control]
+  partition_counts: {train: 3, val: 1, test: 1}   # objects per category
+
+variants:
+  easy: [jpeg_q30, brightness, downup64]
+  hard: [crop80, hflip, blur_jpeg50]
+
+features:
+  gray_size: 64
+  hash_size: 8
+  hog: {orientations: 9, pixels_per_cell: 8, cells_per_block: 2, block_norm: L2-Hys}
+  hsv_bins: [16, 4, 4]
+
+detector:
+  k_neighbours: 10
+  tau_max: 32
+  lr: {C: 1.0, max_iter: 2000}
+  threshold_grid: {start: 0.05, stop: 0.99, step: 0.01}
+
+classify:
+  seeds: [42, 123, 2026]
+  test_size: 0.2
+  auditor_n_splits: 5
+  svm: {C: 1.0, max_iter: 5000}
+  rf: {n_estimators: 300}
+  unstable_delta_pp: 2.0
+
+fixed_test:
+  test_per_category: 60
+  shared_clean_per_category: 300
+  extra_per_category: 60

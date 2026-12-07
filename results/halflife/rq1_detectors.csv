@@ -1,0 +1,8 @@
+detector,trained_on,file,sha256,operating_point,val_f1
+lr_synthetic,synthetic,results/halflife/models/lr_synthetic.joblib,804330d1e32905e795576f02f861a9d7d3536313d6eeafb0218dd5142a057e73,0.840000,0.905990
+lr_natural,natural,results/halflife/models/lr_natural.joblib,cd0e1e697f5f338a1e342bdb57ba1843ecc2470bfa20266b60d397b65cbb87dd,0.840000,0.715818
+lr_both,synthetic+natural,results/halflife/models/lr_both.joblib,2a42b0169e2e86373b3fdf29f52bb000e97e830d42d71f33ffbf3f76c0a53aaa,0.720000,0.825547
+phash_synthetic_tau,synthetic (tau only),results/halflife/models/phash_synthetic_tau.joblib,27cd6483eab59e99a41886f5b85ca5d57b4bfbe63939254e1ef4581922425bcf,8.000000,0.807157
+phash_natural_tau,natural (tau only),results/halflife/models/phash_natural_tau.joblib,208a187268f4b4d655c43bf18c539c04d0b863deaae970567e9daf3dfe2e78e5,16.000000,0.252119
+midterm_phash_tau8,synthetic (midterm protocol),results/models/(midterm frozen),,8.000000,0.786478
+midterm_lr,synthetic (midterm protocol),results/models/(midterm frozen),,0.710000,0.838228

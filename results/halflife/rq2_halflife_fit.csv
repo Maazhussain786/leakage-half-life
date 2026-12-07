@@ -1,0 +1,3 @@
+classifier,floor_c_pp,decaying_part_a_pp,half_life_s,fitted_at_0s_pp,r2,floor_ci_low,floor_ci_high,a_ci_low,a_ci_high,half_life_ci_low,half_life_ci_high,half_life_median,boot_ok,boot_at_bound,other_session_pp,synthetic_easy_pp,synthetic_hard_pp
+linear_svm,14.113880,5.913065,0.738320,20.026945,0.989573,10.212224,16.711459,3.200641,11.418796,0.273049,5.169247,0.752883,1000,10,5.466667,57.000000,35.600000
+random_forest,11.077703,14.822501,0.585441,25.900204,0.971522,8.737742,13.350259,10.610922,22.475132,0.340295,1.038412,0.579016,1000,0,2.133333,59.866667,36.866667

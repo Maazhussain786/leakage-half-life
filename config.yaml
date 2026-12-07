@@ -40,3 +40,17 @@ fixed_test:
   test_per_category: 60
   shared_clean_per_category: 300
   extra_per_category: 60
+
+# ---- Final paper: "Copies Are Not Neighbours" (scripts/run_halflife.py) ----
+transfer:                    # RQ1: copy-trained vs neighbour-trained pair detectors
+  natural_gap_steps: 1       # natural positive = same clip, next kept frame (0.5 s)
+  random_negatives_per_hard: 1
+
+halflife:                    # RQ2 + RQ3: fixed test set, leaked block at a controlled time buffer
+  seeds: [42, 123, 2026, 7, 99, 11, 23, 31, 64, 77]
+  fps: 20                    # CORe50 capture rate; one kept step = frame_step / fps = 0.5 s
+  block_frames: 5            # per test clip: 5 test frames at one end, 5 leaked frames beyond the buffer;
+                             # one session per held-out object has no test frames (other-session source)
+  gaps_s: [0.5, 1.0, 2.5, 5.0, 10.0]   # gap from the test block's edge to the nearest leaked frame
+  shared_clean_per_category: 300
+  bootstrap: 1000            # clip-level cluster bootstrap for CIs and the half-life fit

@@ -1,0 +1,8 @@
+feature,coef_standardised,train_mean,train_std
+phash_dist,0.314423,0.330590,0.128552
+dhash_dist,-0.290225,0.400057,0.121467
+hog_cos,0.413141,0.685892,0.122223
+hist_intersect,3.397955,0.516822,0.269733
+hist_chisq,1.549384,1.500277,1.153409
+ssim,1.004706,0.266028,0.198439
+intercept,-2.146941,,

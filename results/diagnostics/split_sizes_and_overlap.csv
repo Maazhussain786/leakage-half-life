@@ -1,0 +1,10 @@
+split_type,seed,n_train,n_test,test_frac,min_test_per_class,max_test_per_class,test_with_same_clip_in_train,test_with_same_object_in_train,linear_svm_converged,random_forest_converged
+random,42,4800,1200,0.200000,120,120,1.000000,1.000000,True,True
+reference_group,42,4800,1200,0.200000,120,120,0.000000,0.000000,True,True
+auditor_group,42,3736,2264,0.377333,118,302,0.960247,1.000000,True,True
+random,123,4800,1200,0.200000,120,120,1.000000,1.000000,True,True
+reference_group,123,4800,1200,0.200000,120,120,0.000000,0.000000,True,True
+auditor_group,123,5697,303,0.050500,18,53,1.000000,1.000000,True,True
+random,2026,4800,1200,0.200000,120,120,1.000000,1.000000,True,True
+reference_group,2026,4800,1200,0.200000,120,120,0.000000,0.000000,True,True
+auditor_group,2026,5298,702,0.117000,28,121,1.000000,1.000000,True,True

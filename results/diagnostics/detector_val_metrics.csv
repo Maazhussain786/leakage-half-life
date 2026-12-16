@@ -1,0 +1,3 @@
+detector,accuracy,macro_f1,precision,recall,f1,average_precision
+baseline_phash,0.960458,0.882344,1.000000,0.648095,0.786478,0.704156
+lr,0.965711,0.909525,0.891980,0.790586,0.838228,0.913735

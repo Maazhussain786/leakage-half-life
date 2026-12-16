@@ -1,0 +1,7 @@
+detector,subset,pairs,linked,link_rate
+baseline_phash,all_ambiguous,16429,294,0.017895
+baseline_phash,same_clip,14989,294,0.019614
+baseline_phash,same_object_other_clip,1440,0,0.000000
+lr,all_ambiguous,16429,2887,0.175726
+lr,same_clip,14989,2887,0.192608
+lr,same_object_other_clip,1440,0,0.000000

@@ -1,0 +1,3 @@
+data_type,detector,classifier,split_type,seed,accuracy,macro_f1,precision,recall,f1,average_precision,runtime_s
+image,baseline_phash,none,detector_test,42,0.963586,0.883769,0.995538,0.651314,0.787451,0.706925,21.658354
+image,lr,none,detector_test,42,0.966206,0.906771,0.856016,0.809925,0.832333,0.911730,21.823617

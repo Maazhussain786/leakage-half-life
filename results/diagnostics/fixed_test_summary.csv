@@ -1,0 +1,7 @@
+classifier,condition,acc_mean,acc_std,f1_mean,f1_std,n_seeds,change_vs_clean_pp_mean,change_vs_clean_pp_std
+linear_svm,clean,0.313889,0.024171,0.305070,0.021394,3,0.000000,0.000000
+random_forest,clean,0.396667,0.042065,0.379242,0.038524,3,0.000000,0.000000
+linear_svm,synthetic_leak,0.888889,0.014175,0.888672,0.014094,3,57.500000,2.027588
+random_forest,synthetic_leak,0.978333,0.008819,0.978463,0.008767,3,58.166667,3.617089
+linear_svm,burst_leak,0.669444,0.063625,0.670457,0.062315,3,35.555556,4.750244
+random_forest,burst_leak,0.806667,0.052068,0.803234,0.054553,3,41.000000,4.126473

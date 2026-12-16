@@ -1,0 +1,4 @@
+pair_set,n_images,all_pairs,candidates,fraction_examined,true_pairs,true_pairs_in_candidates,candidate_recall,cand_dup,cand_not_dup,cand_ambiguous,cand_ambiguous_same_clip
+train,10800,58314600,143188,0.002455,10800,8769,0.811944,8769,100829,33590,31859
+val,3600,6478200,45368,0.007003,3600,3123,0.867500,3123,24670,17575,15904
+test,3600,6478200,46198,0.007131,3600,3083,0.856389,3083,26686,16429,14989

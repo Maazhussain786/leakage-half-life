@@ -1,0 +1,15 @@
+detector,pair_type,true_pairs,candidate_recall,recall_on_candidates,end_to_end_recall
+baseline_phash,blur_jpeg50,407,1.000000,1.000000,1.000000
+baseline_phash,brightness,422,1.000000,0.988152,0.988152
+baseline_phash,crop80,406,0.975369,0.000000,0.000000
+baseline_phash,downup64,406,1.000000,1.000000,1.000000
+baseline_phash,easy_vs_hard,1200,0.685833,0.493317,0.338333
+baseline_phash,hflip,387,0.664083,0.000000,0.000000
+baseline_phash,jpeg_q30,372,1.000000,1.000000,1.000000
+lr,blur_jpeg50,407,1.000000,0.990172,0.990172
+lr,brightness,422,1.000000,0.976303,0.976303
+lr,crop80,406,0.975369,0.396465,0.386700
+lr,downup64,406,1.000000,1.000000,1.000000
+lr,easy_vs_hard,1200,0.685833,0.619684,0.425000
+lr,hflip,387,0.664083,0.929961,0.617571
+lr,jpeg_q30,372,1.000000,0.994624,0.994624

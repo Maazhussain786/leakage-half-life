@@ -1,0 +1,3 @@
+detector,file,sha256,selected_on,parameter,value,val_f1
+baseline_phash,results/models/detector_baseline_phash.joblib,1a2569d0da5405f5a671f6732a9867fd836640d05e57fd49299e63124a126e1d,val F1,tau,8.000000,0.786478
+lr,results/models/detector_lr.joblib,bd14c5fc72817cd21dd3d19835a3ea270b9db6b59ce176c827ace4342bb1528c,val F1,threshold,0.710000,0.838228

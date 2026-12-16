@@ -1,0 +1,10 @@
+seed,condition,n_train,n_test,train_rows_from_test_objects,linear_svm_converged,random_forest_converged
+42,clean,3600,600,0,True,True
+42,synthetic_leak,3600,600,600,True,True
+42,burst_leak,3600,600,600,True,True
+123,clean,3600,600,0,True,True
+123,synthetic_leak,3600,600,600,True,True
+123,burst_leak,3600,600,600,True,True
+2026,clean,3600,600,0,True,True
+2026,synthetic_leak,3600,600,600,True,True
+2026,burst_leak,3600,600,600,True,True

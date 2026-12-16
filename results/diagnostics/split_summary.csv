@@ -1,0 +1,7 @@
+classifier,split_type,acc_mean,acc_std,f1_mean,f1_std,n_seeds
+linear_svm,random,0.684722,0.013803,0.684429,0.013893,3
+random_forest,random,0.826111,0.005912,0.826379,0.004961,3
+linear_svm,reference_group,0.320556,0.031505,0.314088,0.029774,3
+random_forest,reference_group,0.415000,0.053509,0.393807,0.050212,3
+linear_svm,auditor_group,0.549118,0.158608,0.543142,0.142035,3
+random_forest,auditor_group,0.619700,0.212740,0.613442,0.193843,3

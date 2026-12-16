@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Copies Are Not Neighbours: the project and results explained simply</title>
+<style>
+@page { size: A4; margin: 15mm 16mm 15mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.6pt; line-height: 1.5; color: #191919; margin: 0; }
+h1 { font-size: 25pt; margin: 0 0 2px; line-height: 1.15; }
+.sub { color: #666; font-size: 11.5pt; margin: 0 0 14px; }
+h2 { font-size: 15pt; border-top: 2px solid #191919; padding-top: 8px; margin: 22px 0 8px; page-break-after: avoid; break-after: avoid; }
+h2 .n { color: #257de0; margin-right: 6px; }
+h3 { font-size: 11.5pt; margin: 14px 0 4px; page-break-after: avoid; break-after: avoid; }
+p { margin: 5px 0 7px; }
+ul, ol { margin: 4px 0 8px; padding-left: 22px; }
+li { margin: 2px 0; }
+b.blue { color: #257de0; } b.orange { color: #d9581a; } b.green { color: #00916f; }
+.box { border-left: 5px solid #257de0; background: #edf4fd; border-radius: 6px; padding: 10px 14px; margin: 10px 0; break-inside: avoid; }
+.box.story { border-color: #c77700; background: #fdf4e7; }
+.box.key { border-color: #00916f; background: #eaf6f1; }
+.box.warn { border-color: #c0392b; background: #fbeceb; }
+.box .lab { font-size: 8.6pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 3px; }
+.box.story .lab { color: #a86300; } .box.key .lab { color: #00805f; } .box .lab { color: #1f6ac2; } .box.warn .lab { color: #a5281b; }
+.tiles { display: flex; gap: 6px; margin: 6px 0 4px; break-inside: avoid; }
+.tiles figure { margin: 0; flex: 1; text-align: center; }
+.tiles img { width: 100%; border-radius: 5px; border: 1px solid #ddd; display: block; }
+.tiles figure.hl img { border: 3px solid #191919; }
+.tiles figcaption { font-size: 8.3pt; color: #555; line-height: 1.25; margin-top: 3px; }
+.tiles.ten figcaption { font-size: 7.8pt; }
+.tiles.six figure { max-width: 16%; }
+img.fig { width: 100%; display: block; margin: 8px 0 2px; break-inside: avoid; }
+img.fig.mid { width: 82%; margin-left: auto; margin-right: auto; }
+.cap { font-size: 8.6pt; color: #666; margin: 0 0 10px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 10px; font-size: 9.6pt; break-inside: avoid; }
+th { text-align: left; background: #f1f1ee; border-bottom: 1.5px solid #191919; padding: 5px 7px; }
+td { border-bottom: 1px solid #e3e3e3; padding: 5px 7px; vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.flow { display: flex; align-items: stretch; gap: 8px; margin: 10px 0; break-inside: avoid; }
+.flow .st { flex: 1; border: 1.5px solid #bbb; border-radius: 8px; padding: 8px 10px; font-size: 9.4pt; }
+.flow .st b { display: block; font-size: 10pt; margin-bottom: 2px; }
+.flow .ar { align-self: center; font-size: 18pt; color: #999; }
+.flow .st.acc { border-color: #257de0; background: #edf4fd; }
+.two { display: flex; gap: 12px; margin: 8px 0; break-inside: avoid; }
+.two > div { flex: 1; border: 1.5px solid #bbb; border-radius: 8px; padding: 9px 12px; font-size: 9.6pt; }
+.two > div.a { border-color: #257de0; } .two > div.b { border-color: #00b894; }
+.strip { margin: 8px 0 4px; break-inside: avoid; }
+.srow { display: flex; align-items: center; margin: 3px 0; }
+.srow span { width: 74px; text-align: right; padding-right: 10px; font-size: 9pt; }
+.srow i { width: 15px; height: 15px; border: 1px solid #ccc; border-radius: 3px; margin-right: 3px; display: inline-block; }
+.srow i.t { background: #3a3a3a; border-color: #3a3a3a; }
+.srow i.l { background: #257de0; border-color: #257de0; }
+.legend { font-size: 9pt; margin: 2px 0 0 84px; color: #444; }
+.legend i { width: 12px; height: 12px; display: inline-block; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 12px; border: 1px solid #ccc; }
+.legend i.t { background: #3a3a3a; border-color: #3a3a3a; } .legend i.l { background: #257de0; border-color: #257de0; }
+.toc { columns: 2; font-size: 10pt; margin: 6px 0 4px; }
+.toc div { break-inside: avoid; }
+.say { font-size: 10.4pt; }
+.say li { margin: 6px 0; }
+.keep { break-inside: avoid; page-break-inside: avoid; }
+.small { font-size: 9pt; color: #555; }
+</style>
+</head>
+<body>
+
+<h1>Copies Are Not Neighbours</h1>
+<p class="sub">The image part of our Dataset Quality Analyzer project and its final results, explained in simple words, with pictures</p>
+
+<div class="box">
+<div class="lab">The whole project in two sentences</div>
+Tools that look for "repeated" pictures in a dataset are built and tested on <b class="blue">edited copies</b>
+(the same photo, changed a little). But in datasets made from video, the repeats that really fake a model's score are
+<b class="blue">neighbouring frames</b> (different photos taken a moment apart), and those tools mostly miss them.
+</div>
+
+<div class="box key">
+<div class="lab">The final results in four lines</div>
+<ul style="margin:2px 0">
+<li>Honest score of the model: <b>$rf_clean%</b>. When edited copies of the test photos leak into training: <b>$rf_easy%</b>.</li>
+<li>Leaked photos from the same video, only half a second away, still add <b>+$inf05 fake points</b>; even 10 seconds away they add <b>+$inf10</b>.</li>
+<li>pHash, the standard repeat finder, finds <b>$ph_syn%</b> of edited copies but only <b>$ph_nat%</b> of neighbouring photos.</li>
+<li>Of the leaked photos that really changed answers, my midterm detector missed <b>$mlr_miss05%</b> and pHash missed <b>$ph_miss05%</b>.</li>
+</ul>
+</div>
+
+<h3>What is inside</h3>
+<div class="toc">
+<div>1. What is leakage?</div><div>2. Our data: CORe50</div><div>3. Three kinds of "almost the same" photos</div>
+<div>4. How the computer sees a photo</div><div>5. How the experiment works</div><div>6. Result 1: detectors miss neighbours</div>
+<div>7. Result 2: leaks fake the score</div><div>8. Result 3: harmful leaks slip through</div><div>9. "But 38% is bad?"</div>
+<div>10. What to tell the professor</div><div>11. Questions you may get</div><div>12. Weaknesses and glossary</div>
+</div>
+
+<!-- ============================================================ 1 -->
+<h2><span class="n">1</span>What is leakage?</h2>
+<p>We teach a model with one set of photos and then test it on different photos. Think of school:</p>
+<div class="flow">
+  <div class="st"><b>Training photos = practice questions</b>The model studies these and learns from them.</div>
+  <div class="ar">&rarr;</div>
+  <div class="st"><b>Test photos = the exam</b>The model has never seen them, so the score shows what it really learned.</div>
+  <div class="ar">&rarr;</div>
+  <div class="st acc"><b>Score = accuracy</b>The share of test photos it names correctly.</div>
+</div>
+<p>Now imagine the exam questions, or almost the same questions, are also on the practice sheet. The student scores high,
+but only because they <b>remembered</b> the answers. The score is <b>fake</b>. In machine learning this is called
+<b>leakage</b>: part of the exam secretly "leaked" into the training material.</p>
+<p>Leakage is dangerous because nobody notices: the number simply looks good. So people use <b>leak detectors</b>
+(also called <i>auditors</i> or <i>repeat finders</i>) that search the dataset for repeated pictures before training.
+Our project asks: <b>do these detectors catch the leaks that actually matter?</b></p>
+
+<!-- ============================================================ 2 -->
+<h2><span class="n">2</span>Our data: CORe50</h2>
+<p>CORe50 is a public dataset of short videos of a hand holding everyday objects. There are <b>50 objects in 10 categories</b>
+(5 objects per category). One photo of each category:</p>
+$cat_tiles
+<p>Each object was filmed in several <b>sessions</b>. A session is one recording in one place, with its own background and
+light. We use 4 sessions per object (sessions $sessions). Here is the same can in its 4 sessions:</p>
+$sess_tiles
+<ul>
+<li>Each session is a <b>15-second video</b>. The camera takes 20 photos per second.</li>
+<li>We keep <b>every 10th photo</b>, so the photos we use are <b>0.5 seconds apart, 30 per video</b>.</li>
+<li>50 objects &times; 4 sessions &times; 30 photos = <b>6,000 photos</b>, each 128 &times; 128 pixels.</li>
+<li>The task for the model: look at one photo and say which of the <b>10 categories</b> it shows. Guessing gives 10%.</li>
+</ul>
+
+<!-- ============================================================ 3 -->
+<h2><span class="n">3</span>Three kinds of "almost the same" photos</h2>
+<p>All examples below start from the same <b>test photo</b> (black frame), a can the model must recognise.</p>
+
+<h3>A. Edited copies: the <u>same photo</u>, changed by a computer</h3>
+$copy_tiles
+<p>We take the test photo itself and change it a little. <b>Easy copies</b> get a light change (lower JPEG quality,
+brighter or darker, or shrunk and enlarged again). <b>Hard copies</b> get a bigger change (cropped and zoomed, mirrored,
+or blurred). Each photo gets one easy and one hard copy, chosen at random. It is still the <i>same moment</i>.</p>
+
+<h3>B. Neighbours: <u>different real photos</u> from the same video</h3>
+$nb_tiles
+<p>These are <b>not edits</b>. They are other photos from the same video, taken a moment before or after. The hand
+moves and the can turns, but the wall, the light and the camera stay the same. The number (0.5 s, 1 s, ... 10 s) is
+<b>how far apart in time</b> the two photos were taken. Bigger number = the can has moved more.</p>
+
+<h3>C. For comparison: really different photos</h3>
+$other_tiles
+<p>The same can in <b>another session</b> (new place, new background) and <b>another can</b> of the same category.
+Photos like the last one are what honest training looks like: the model learns "can" from other cans.</p>
+
+<div class="box story">
+<div class="lab">A simple story</div>
+A school buys a machine to catch cheating. It is trained to spot <b>photocopied</b> answer sheets, and it is great at
+that. But the students who actually cheated did not photocopy anything. They <b>sat next to each other</b> and wrote
+similar answers in their own handwriting. The machine reports "no cheating found", but the scores are still fake.<br>
+Photocopies = edited copies (A). Students sitting together = neighbouring video photos (B).
+</div>
+
+<!-- ============================================================ 4 -->
+<h2><span class="n">4</span>How the computer sees a photo</h2>
+<p>We may only use classical machine learning (no neural networks), so a photo is first turned into numbers by fixed
+formulas. These numbers are called <b>features</b>:</p>
+<img class="fig" src="figs/fig_features.png">
+<ol>
+<li><b>The photo</b>: 128 &times; 128 pixels.</li>
+<li><b>Edges (HOG)</b>: the photo is cut into small squares, and for each square we record which way its edges point.
+This describes the <i>shape</i>. 1,764 numbers.</li>
+<li><b>Colour counts (colour histogram)</b>: how many pixels have each colour, in 256 colour boxes. This describes the
+<i>colours</i>, including the background wall. 256 numbers.</li>
+<li><b>Fingerprint (pHash)</b>: the photo is shrunk and turned into 64 yes/no bits. Two photos with almost the same
+fingerprint are probably copies.</li>
+</ol>
+<p>These features are used for <b>two different jobs</b>:</p>
+<div class="two">
+<div class="a"><b>Job 1: the classifier, "what object is this?"</b><br>
+Input: edges + colour counts (2,020 numbers). Two models:
+<ul style="margin:3px 0">
+<li><b>Random forest</b>: 300 small decision trees each make a guess, and the majority wins.</li>
+<li><b>Linear SVM</b>: draws straight dividing lines between the categories.</li>
+</ul>Measured by <b>accuracy</b>.</div>
+<div class="b"><b>Job 2: the leak detector, "are these two photos repeats?"</b><br>
+<ul style="margin:3px 0">
+<li><b>pHash rule</b>: if $tau or fewer of the 64 fingerprint bits differ, call it a repeat.</li>
+<li><b>Logistic regression (LR) detector</b>: computes 6 similarity scores for the pair (fingerprint distance &times;2,
+edge similarity, colour overlap &times;2, SSIM structure score) and turns them into a probability of "repeat".</li>
+</ul>Measured by <b>recall</b>: the share of real repeats it finds.</div>
+</div>
+<p>The <b>midterm detector</b> is the LR detector I trained in the midterm on <b>edited copies</b>. For the final
+paper I also trained a <b>new LR detector on neighbours</b>, to see whether training on the right kind of repeat helps.
+Checking every possible pair would be slow, so first a <b>k-NN search</b> lists the 10 most similar photos for each
+photo, and only those pairs are checked.</p>
+
+<!-- ============================================================ 5 -->
+<h2><span class="n">5</span>How the experiment works</h2>
+<p>The idea is simple: <b>keep the exam fixed, change only one small part of the practice set, and see how much the
+score moves</b>.</p>
+<ol>
+<li><b>Hide whole objects.</b> For each run, one object per category (10 objects) is held out. The model never trains on
+any photo of these objects. Example: it must recognise <i>this</i> can after learning only from <i>other</i> cans.</li>
+<li><b>Pick the test photos.</b> Each held-out object has 4 videos. In 3 of them, the <b>$block photos at one end</b>
+of the video are test photos. That is $n_test test photos per run. The 4th video is kept aside; it is the source of
+"other session" leaks.</li>
+<li><b>Honest training set.</b> $per_cat photos per category from the <i>other</i> objects. Training on only this gives
+the <b>honest score</b>.</li>
+<li><b>Add one leak.</b> For one run, add $block leaked photos per test video (always the same number, $n_train training
+photos in total), all of one type: easy copies, hard copies, neighbours at one time gap, or the other session.</li>
+<li><b>Measure the fake boost.</b> Leaky score minus honest score = the <b>inflation</b>, in percentage points.</li>
+<li><b>Repeat $n_seeds times</b> with different held-out objects (called <i>seeds</i> or <i>splits</i>), and report
+the average with a <b>95% range</b>.</li>
+</ol>
+<div class="keep"><h3>Where the leaked neighbours sit in a video</h3>
+<div class="strip">$gap_strip</div>
+<div class="legend"><i class="t"></i>$block test photos<i class="l"></i>$block leaked photos (added to training)<i></i>photos not used in this run</div>
+<p class="cap" style="margin-left:84px">One video = 30 squares, 0.5 s apart. If the test photos are at the end of a video instead, the picture is mirrored.</p></div>
+<p>At a <b>0.5 s gap</b> the leaked photos start right next to the test photos. At <b>10 s</b>, 19 photos are skipped
+in between. We tested only these five gaps.</p>
+<div class="box">
+<div class="lab">What "95% range" means</div>
+Every number changes a bit depending on which objects were held out. The 95% range (confidence interval) shows how
+sure we are. Example: the 0.5 s leak adds <b>+$inf05</b> points, range <b>+$inf05_lo to +$inf05_hi</b>. The whole
+range is far above zero, so the effect is real, not luck.
+</div>
+
+<!-- ============================================================ 6 -->
+<div class="keep"><h2><span class="n">6</span>Result 1: the detectors find copies but miss neighbours</h2>
+<p>We gave each detector pairs of photos and checked how many true repeat pairs it found.</p>
+<img class="fig" src="figs/fig_detectors.png"></div>
+<ul>
+<li><b class="blue">pHash</b> finds $ph_syn% of edited copies but only <b>$ph_nat%</b> of neighbours: about 3 in 100.</li>
+<li><b class="orange">My midterm detector</b> finds $mlr_syn% of copies but only <b>$mlr_nat%</b> of neighbours.</li>
+<li><b class="green">The new detector trained on neighbours</b> finds $lrn_nat% of neighbours, but becomes worse on copies ($lrn_syn%).
+<b>No single detector is good at both.</b></li>
+</ul>
+<h3>Why pHash cannot see neighbours</h3>
+<p>Look at the fingerprints. The easy copy has <b>$ex_bits_easy</b> different bits; the neighbour from half a second
+later already has <b>$ex_bits_05</b> different bits (orange):</p>
+<img class="fig mid" src="figs/fig_phash_bits.png">
+<p>On average over all pairs:</p>
+<img class="fig" src="figs/fig_phash_dist.png">
+<p>A neighbour only 0.5 s away differs in about <b>$bits_05 of 64 bits</b>, almost as many as a completely different
+object (<b>$bits_diff bits</b>). pHash calls a pair a repeat only at $tau bits or fewer. So no line can catch neighbours
+without also catching different objects. Even when we tuned pHash's line on neighbours, it found only $phn_nat% of them.</p>
+<p class="small">The k-NN step also struggles: it proposes $knn_syn% of copy pairs as candidates, but only $knn_nat% of
+neighbour pairs.</p>
+
+<!-- ============================================================ 7 -->
+<div class="keep"><h2><span class="n">7</span>Result 2: leaks fake the score</h2>
+<p>Same model, same test photos. Only the small leaked part of the training set changes:</p>
+<img class="fig" src="figs/fig_accuracy.png"></div>
+<ul>
+<li>The honest score is <b>$rf_clean%</b>. Leaking easy copies pushes it to <b>$rf_easy%</b>: <b>+$inf_easy fake points</b>.
+The model did not get smarter; it remembered.</li>
+<li>Neighbours half a second away push it to <b>$rf_05%</b> (+$inf05). Even 10 s away: <b>$rf_10%</b> (+$inf10).</li>
+<li>The same can from another session adds only <b>+$inf_os</b>.</li>
+<li>The linear SVM shows the same pattern: honest $svm_clean%, +$svm_inf_easy with easy copies, +$svm_inf05 with 0.5 s neighbours.</li>
+</ul>
+<div class="keep"><h3>How fast the fake boost fades: the "half-life"</h3>
+<img class="fig" src="figs/fig_curve.png"></div>
+<p>The fake boost falls quickly at first, then stops falling. We fitted the curve
+<i>boost = floor + fading part &times; &frac12;<sup>(gap / half-life)</sup></i>:</p>
+<ul>
+<li><b>Half-life = $hl_rf s</b> (95% range $hl_rf_lo to $hl_rf_hi s): every $hl_rf s, the fading part halves. After about
+2.5 s it is almost gone.</li>
+<li><b>Floor = +$floor_rf points</b>: this part <b>never fades</b>, even at 10 s.</li>
+<li>For the SVM the half-life is $hl_svm s, but its range is wide ($hl_svm_lo to $hl_svm_hi s), so it is less certain.</li>
+</ul>
+<h3>Why the floor does not fade: the session, not the object</h3>
+<p>Photos from the same video share the same wall, light and camera, even when the can has moved. The colour counts show it:</p>
+<img class="fig" src="figs/fig_colour.png">
+<p>Neighbours 10 s apart still share a lot of colour ($col_10), but the same can in another session shares very little
+($col_os, even less than a different object, $col_diff). So the model can partly "cheat" by matching the background.
+This is the most likely reason for the floor. <b>We did not test it directly</b> (for example by hiding the background), so
+call it a likely cause, not a proof.</p>
+<div class="box warn">
+<div class="lab">Why is this lower than the $mid_burst% in my earlier idea PDF?</div>
+The midterm test leaked the neighbour of <i>every single</i> test photo, so every test photo had its own twin
+in training. The final design keeps the $block test photos together and the $block leaked photos together, so only the edge test
+photo sits 0.5 s from a leaked photo; the others are 1 to 2.5 s away. That is fairer for measuring time gaps. The edge test
+photo alone still gains <b>+$edge0 points</b>.
+</div>
+
+<!-- ============================================================ 8 -->
+<div class="keep"><h2><span class="n">8</span>Result 3: the harmful leaks slip through</h2>
+<p>A leak is <b>harmful</b> when it changes an answer: the model gets a test photo <i>wrong</i> without the leak and
+<i>right</i> with it. With 0.5 s neighbours there were <b>$harm05</b> harmful test photos (over all $n_seeds runs).
+How many did each detector <b>never flag</b>?</p>
+<img class="fig" src="figs/fig_missed.png"></div>
+<ul>
+<li>For easy copies, pHash and my midterm detector miss almost nothing.</li>
+<li>For 0.5 s neighbours, <b class="blue">pHash misses $ph_miss05%</b> and <b class="orange">my midterm detector misses $mlr_miss05%</b>.
+At 10 s they miss $ph_miss10% and $mlr_miss10%.</li>
+<li><b class="green">The neighbour detector</b> misses $lrn_miss05%: better, but still almost half. It also misses $lrn_miss_easy% of easy copies.</li>
+<li>Other-session leaks are missed $os_miss% of the time by all three, but they add only +$inf_os points.</li>
+</ul>
+<h3>What happens if we "clean" the training set with each detector</h3>
+<p>Cleaning = remove every training photo the detector flags and put an honest photo in its place, then train again.</p>
+<img class="fig" src="figs/fig_cleaning.png">
+<p>pHash cleaning removes the copy leak completely (+$inf_easy &rarr; +$cl_ph_easy) but does nothing against
+neighbours (+$inf05 &rarr; +$cl_ph_05). My midterm detector only brings it to +$cl_mlr_05. The neighbour detector does best on
+neighbours (+$cl_lrn_05) but leaves +$cl_lrn_easy of the copy leak. <b>No detector cleans both.</b></p>
+<div class="box key">
+<div class="lab">So what should people do?</div>
+Do not trust a duplicate check alone. <b>Split the data by recording session</b>: put each whole session in either training or
+testing, never both. Our results show the same object from another session adds only +$inf_os points, while same-session
+photos add +$inf10 to +$inf05.
+</div>
+
+<!-- ============================================================ 9 -->
+<h2><span class="n">9</span>"But 38% is bad?"</h2>
+<p>As a classifier score, $rf_clean% is low. But the project does not try to build the best classifier. It measures
+<b>how much leakage fakes the score</b> and <b>whether detectors catch it</b>. The $rf_clean% is only the starting line.</p>
+<div class="box story">
+<div class="lab">Exam story</div>
+A student honestly scores 38%. The answer sheet leaks, and the same student scores 98%. The question is not "is the student
+smart?" but "how much did cheating help, and did the invigilator notice?" A weak student makes the cheating easier to see.
+</div>
+<ul>
+<li><b>The test is hard on purpose</b>: whole objects are hidden, so the model must recognise a can it has never seen.</li>
+<li><b>No neural networks</b>: the course allows only hand-made features, which are weaker at recognising objects.</li>
+<li><b>Small photos</b>: 128 &times; 128 pixels.</li>
+<li><b>Guessing gives 10%</b>, so $rf_clean% is almost 4 times better than chance. A 95% honest score would actually be suspicious.</li>
+<li><b>Result 1 does not use the classifier at all.</b> The detector results ($ph_nat% and $mlr_nat% of neighbours found) are
+measured directly on photo pairs and would not change with a better classifier.</li>
+</ul>
+<p>The honest weakness: with a much stronger model, the fake boost could be smaller, because a strong model already gets more
+right on its own. Say this openly in the limitations.</p>
+
+<!-- ============================================================ 10 -->
+<h2><span class="n">10</span>What to tell the professor</h2>
+<p>Four sentences, in this order:</p>
+<ol class="say">
+<li><b>Leakage fakes the score a lot.</b> "With no leak our model scores $rf_clean%. Leaking edited copies of the test photos
+raises it to $rf_easy%, and leaking real photos from half a second away raises it to $rf_05%."</li>
+<li><b>Copy detectors miss neighbours.</b> "pHash finds only $ph_nat% of neighbouring photos and my midterm detector finds
+$mlr_nat%, even though both work well on copies."</li>
+<li><b>The harmful leaks slip through.</b> "Of the leaked photos that actually changed a wrong answer to a right one, pHash
+missed $ph_miss05% and my midterm detector missed $mlr_miss05%."</li>
+<li><b>Split by session.</b> "Photos from the same video still add about $floor_rf_r points even 10 seconds apart, but the
+same object from another session adds only $inf_os. So the safe fix is to split by recording session."</li>
+</ol>
+<div class="box"><div class="lab">One line to remember</div>
+Passing a duplicate check does not mean your split is clean: nearby video frames leak too, and copy detectors mostly miss them.</div>
+<p><b>Figures to show</b> (in <code>figures/</code>): <code>hl_examples.png</code> (the photo strip),
+<code>hl_curve.png</code> (boost vs time gap), <code>hl_audit.png</code> (what each detector catches).</p>
+
+<!-- ============================================================ 11 -->
+<h2><span class="n">11</span>Questions you may get</h2>
+<table>
+<tr><th style="width:31%">Question</th><th>Answer</th></tr>
+<tr><td>Your accuracy is only $rf_clean%. Isn't that bad?</td><td>It is the honest score on objects the model never saw, with
+classical features only; guessing is 10%. The project measures the fake boost on top of it, and Result 1 does not depend on it.</td></tr>
+<tr><td>Would a stronger model still be fooled?</td><td>Probably less, because it gets more right honestly. We state this as a
+limitation. The detectors would still miss the same neighbours.</td></tr>
+<tr><td>How do you know the boost is not random?</td><td>Every number is averaged over $n_seeds splits with a 95% range. The
+0.5 s boost is +$inf05 (range +$inf05_lo to +$inf05_hi), far from zero.</td></tr>
+<tr><td>What is the "half-life"?</td><td>The time gap after which the fading part of the boost halves: $hl_rf s for the random
+forest. After about 2.5 s only the floor of about +$floor_rf_r points remains.</td></tr>
+<tr><td>Why does the floor stay?</td><td>Probably the shared background, light and camera within one session: colour overlap stays at
+$col_10 at 10 s but is $col_os across sessions. We did not test this directly.</td></tr>
+<tr><td>Why not use a stricter pHash line?</td><td>A neighbour differs in about $bits_05 of 64 bits, nearly as much as a different
+object ($bits_diff). Tuned on neighbours, pHash still finds only $phn_nat% of them.</td></tr>
+<tr><td>Is any detector good enough?</td><td>The neighbour-trained one misses $lrn_miss05% of harmful leaks instead of
+$mlr_miss05%, but gets worse on copies. That is why we recommend splitting by session.</td></tr>
+<tr><td>Why only classical ML?</td><td>It is a course rule. All features are fixed formulas (HOG, colour histogram, pHash, SSIM).</td></tr>
+</table>
+
+<!-- ============================================================ 12 -->
+<h2><span class="n">12</span>Weaknesses to admit, and a glossary</h2>
+<ul>
+<li><b>Weak classifiers</b> ($rf_clean% random forest, $svm_clean% SVM) may make the fake boost look bigger than for a strong model.</li>
+<li><b>One dataset</b>: only CORe50, with 10 test objects per split.</li>
+<li><b>Rough half-life</b>: based on 5 time gaps, the shortest 0.5 s. The SVM's range ($hl_svm_lo to $hl_svm_hi s) is wide.</li>
+<li><b>The floor's cause is likely, not proven</b>: we did not hide the background to check it.</li>
+<li><b>The copies are our own edits</b>: real-world duplicates may behave differently.</li>
+</ul>
+<table>
+<tr><th style="width:24%">Word</th><th>Meaning</th></tr>
+<tr><td>Training / test set</td><td>Photos the model learns from / photos it is graded on.</td></tr>
+<tr><td>Leakage</td><td>Test photos, or almost the same photos, are also in the training set.</td></tr>
+<tr><td>Accuracy</td><td>Share of test photos named correctly.</td></tr>
+<tr><td>Percentage point (pp)</td><td>The difference between two percentages: 38% to 57% is +19 points.</td></tr>
+<tr><td>Inflation / fake boost</td><td>Leaky accuracy minus honest accuracy.</td></tr>
+<tr><td>Edited copy (easy / hard)</td><td>The same test photo, changed a little / more by the computer.</td></tr>
+<tr><td>Neighbour</td><td>A different real photo from the same video, a moment before or after.</td></tr>
+<tr><td>Session</td><td>One recording of an object in one place, with its own background and light.</td></tr>
+<tr><td>Gap</td><td>Time between the leaked photos and the nearest test photo (0.5 to 10 s).</td></tr>
+<tr><td>Half-life / floor</td><td>Time for the fading part of the boost to halve / the part that never fades.</td></tr>
+<tr><td>Detector / auditor</td><td>A tool that looks for repeated photos.</td></tr>
+<tr><td>pHash</td><td>A 64-bit fingerprint of a photo; few different bits = probably a copy.</td></tr>
+<tr><td>HOG</td><td>Numbers describing which way the edges in a photo point (shape).</td></tr>
+<tr><td>Colour histogram</td><td>Numbers counting the colours in a photo.</td></tr>
+<tr><td>SSIM</td><td>A score of how similar two photos' structure looks, from 0 to 1.</td></tr>
+<tr><td>Random forest / SVM</td><td>Two classical classifiers: many voting decision trees / straight dividing lines.</td></tr>
+<tr><td>Logistic regression</td><td>A simple model that turns several scores into one probability.</td></tr>
+<tr><td>k-NN</td><td>"k nearest neighbours": finds the most similar photos to a photo.</td></tr>
+<tr><td>Recall</td><td>Share of the real repeats that the detector finds.</td></tr>
+<tr><td>Harmful leak</td><td>A leak that turns a wrong answer into a right one.</td></tr>
+<tr><td>Seed / split</td><td>One run with one choice of held-out objects; we did $n_seeds.</td></tr>
+<tr><td>95% range (CI)</td><td>The range in which the true value very likely lies.</td></tr>
+</table>
+<p class="small">All result numbers in this document are read automatically from the results CSVs by
+<code>report/explainer/build_explainer.py</code>. Only the exam story and the glossary use rounded example numbers.</p>
+
+</body>
+</html>

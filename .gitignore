@@ -2,3 +2,5 @@
 __pycache__/
 data/raw/
 data/derived/
+report/explainer/figs/
+report/explainer/results_explained.html

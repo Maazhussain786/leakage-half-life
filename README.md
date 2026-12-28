@@ -3,7 +3,7 @@
 **How far apart must video frames be before they stop leaking?**
 Classical-ML leakage auditing on CORe50: synthetic copies vs natural near-duplicates.
 
-> Work in progress. Part of the CS-245 (Machine Learning) term project *Dataset Quality Analyzer*, image module.
+> Part of the CS-245 (Machine Learning) term project *Dataset Quality Analyzer*, image module.
 
 ## The idea
 
@@ -17,6 +17,23 @@ fractions of a second apart. This project asks:
 2. **Leakage half-life:** on a fixed test set, how fast does the accuracy boost from a leaked
    neighbour fade as the time gap between the two frames grows?
 3. **Harm vs detection:** does the detector flag the pairs that actually inflate accuracy?
+
+## Main results
+
+Random forest, mean of 10 runs, on objects never seen in clean training. Only 150 of the 3,150
+training frames change between rows (`results/halflife/rq2_rq3_summary.csv`).
+
+| Leaked training frames | Accuracy | Gain over clean |
+|---|---|---|
+| none (clean) | 37.9% | - |
+| easy edited copies | 97.7% | +59.9 points |
+| hard edited copies | 74.7% | +36.9 points |
+| same clip, 0.5 s away | 56.9% | +19.1 points |
+| same clip, 10 s away | 48.8% | +10.9 points |
+| same object, another session | 40.0% | +2.1 points |
+
+The gain halves in about 0.59 s (95% CI 0.34-1.04) and levels off near 11 points. A pHash audit
+removes the easy-copy gain (+0.3 left) but not the 0.5 s gain (+19.6 left).
 
 ## Constraints
 
@@ -60,10 +77,19 @@ The dataset itself is not redistributed in this repository.
 | `src/features.py` | per-image features: pHash, dHash, HOG, HSV histogram, grey image |
 | `src/pairs.py` | k-NN candidate retrieval, pair ground truth, six pair features |
 | `src/detectors.py` | pHash-threshold baseline and logistic-regression pair detector |
+| `src/transfer.py` | detectors trained on copies or on neighbouring frames, tested on both |
+| `src/classify.py` | random forest, linear SVM and the split comparison |
+| `src/halflife.py` | held-out objects, leaked blocks, accuracy and the half-life fit |
+| `src/grouping.py` | object grouping from detected pairs (midterm) |
 | `scripts/fetch_core50_subset.py` | range-request downloader for the CORe50 subset |
+| `scripts/run_all.py` | midterm pipeline; **deletes and rebuilds** `data/derived`, `results` and `figures` |
+| `scripts/run_halflife.py` | final experiments; run after `run_all.py`, writes `results/halflife/` |
+| `scripts/make_*.py` | tables, figures and the pipeline diagram |
+| `results/halflife/` | every number of the final experiments |
+| `report/final_section/` | written report of the image module |
+| `report/video/` | explainer videos and the scripts that make them |
 
-Grouping, split comparison, the fixed-test control, the time-gap experiments and the
-end-to-end runner are being added next.
+![Pipeline](figures/pipeline_diagram.png)
 
 ## Design notes
 

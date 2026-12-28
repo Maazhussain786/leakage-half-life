@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Copies Are Not Neighbours: Frame Leakage in CORe50</title>
+<style>
+  @page { size: A4; margin: 2.3cm 2.4cm 2.2cm 2.4cm;
+          @bottom-center { content: counter(page); font-family: "Times New Roman", serif; font-size: 10pt; } }
+  body { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 11.5pt; line-height: 1.27;
+         color: #000; margin: 0; }
+  h1 { font-size: 19pt; text-align: center; margin: 0 0 4pt; font-weight: bold; }
+  .byline { text-align: center; font-size: 11pt; margin-bottom: 14pt; }
+  h2 { font-size: 13pt; margin: 10pt 0 3pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; text-align: left; }
+  sup { font-size: 7pt; }
+  figure { margin: 8pt 0 8pt; break-inside: avoid; }
+  figure img { width: 100%; display: block; }
+  figcaption, .tcap { font-size: 9.5pt; line-height: 1.25; margin-top: 4pt; }
+  .tcap { margin: 8pt 0 4pt; break-after: avoid; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.8pt; margin-bottom: 8pt; break-inside: avoid; }
+  th { text-align: right; font-weight: bold; background: #eee; border-top: 1px solid #000;
+       border-bottom: 1px solid #000; padding: 3pt 5pt; }
+  td { text-align: right; padding: 2pt 5pt; border-bottom: 1px solid #ddd; }
+  th:first-child, td:first-child { text-align: left; }
+  tr:last-child td { border-bottom: 1px solid #000; }
+  .keep { break-inside: avoid; }
+  .notes { margin-top: 8pt; border-top: 1px solid #000; width: 40%; padding-top: 4pt; }
+  .notes p { font-size: 9pt; width: 250%; margin: 0 0 3pt; }
+  .eq { font-style: italic; }
+</style>
+</head>
+<body>
+
+<h1>Copies Are Not Neighbours: Frame Leakage in CORe50</h1>
+<div class="byline">Maaz Hussain &nbsp;·&nbsp; NUST SEECS &nbsp;·&nbsp; CS-245 Machine Learning</div>
+
+<h3 style="font-size:13pt;margin-top:0">Abstract</h3>
+<p>Duplicate audits of image data usually look for edited copies: the same picture saved again, resized or
+cropped. Video data holds a second kind of near-duplicate, the frame recorded a moment before or after a test
+frame. I measured both on CORe50, a set of short hand-held videos of 50 objects. When the test object was
+never seen in training, a random forest on gradient and colour features scored 37.9%, against 10% by chance.
+Easy edited copies of the test frames in training raised this to 97.7%. Frames of the same clip half a second
+away raised it to 56.9%. That gain halved within about 0.6 s and then stopped falling, staying near 11 points
+even with a 10 s gap. A perceptual-hash audit removed almost all of the copy gain and none of the
+gain from frames 0.5&nbsp;s away. A detector trained on neighbouring frames removed 59% of that gain.</p>
+
+<h2>1&nbsp;&nbsp; Two kinds of near-duplicate</h2>
+<p>Earlier work found near-duplicates of CIFAR test images in the training set and showed that they inflate
+reported accuracy.<sup>1</sup> Audits of this kind treat a duplicate as an edited copy, so they use tools such
+as perceptual hashing that ignore compression, resizing and small crops.</p>
+<p>Video gives a classifier another shortcut. Two frames recorded half a second apart show the same object in
+nearly the same pose, against the same background and in the same light. Yet no single edit turns one into
+the other, and a hash tuned to copies can treat them as unrelated. I asked three questions. Do detectors built
+for copies find neighbouring frames? How fast does the benefit of a leaked frame fade as it moves away in
+time from the test frame? How much of that benefit does an audit remove?</p>
+
+<h2>2&nbsp;&nbsp; Data and features</h2>
+<p>CORe50 contains 50 hand-held objects from 10 categories, each filmed in 11 sessions at 20 frames per
+second.<sup>2</sup> I used sessions 1, 4, 7 and 10 at 128&nbsp;×&nbsp;128 pixels and kept every tenth frame
+of each 15&nbsp;s clip. Kept frames are therefore 0.5&nbsp;s apart, with 30 per clip and 6,000 in total.
+Each frame received one easy and one hard edited copy. An easy copy was saved as JPEG at quality 30,
+brightened or darkened by 15–25%, or shrunk to 64 pixels and enlarged again. A hard copy was an 80% crop,
+a horizontal flip, or a blur followed by JPEG at quality 50. Figure 1 shows one test frame with each kind of
+partner.</p>
+
+<figure>
+  <img src="../../figures/hl_examples.png" alt="A test frame of a can, its two edited copies, frames of the same clip 0.5 to 10 seconds away, and a frame from another session">
+  <figcaption><b>Figure 1.</b> One test frame and the training frames used to leak it. The copies are edits of
+  the test frame. The other columns are real frames of the same clip at the stated gap, and a frame of the same
+  can recorded in another session.</figcaption>
+</figure>
+
+<p>The classifiers saw 2,020 values per frame: a histogram of oriented gradients (HOG) computed on a 64-pixel
+grey image, which gave 1,764 values,<sup>3</sup> and a 16&nbsp;×&nbsp;4&nbsp;×&nbsp;4 HSV colour histogram.
+I used a random forest (RF) with 300 trees and a linear support vector machine (SVM). Pair detectors used six
+similarity scores: perceptual-hash (pHash) and difference-hash distances, HOG cosine similarity, colour
+histogram intersection and chi-square distance, and SSIM. A logistic regression (LR) combined them, and it
+only scored pairs that a 10-nearest-neighbour search had proposed.</p>
+
+<h2>3&nbsp;&nbsp; Do copy detectors find neighbouring frames?</h2>
+<p>Within each category I gave three objects to detector training, one to validation and one to testing.
+A positive pair was either a frame and one of its copies or a frame and the next kept frame of its clip,
+0.5&nbsp;s later. Both kinds shared one set of negatives: pairs of different objects, made of every candidate the
+neighbour search proposed plus as many random pairs. Each detector set its threshold on validation pairs of
+the kind it was trained on.</p>
+
+<div class="keep">
+<div class="tcap"><b>Table 1.</b> Detection on the 10 detector-test objects: 1,200 copy pairs, 1,160 neighbour
+pairs and 20,802 negatives. Average precision (AP) summarises ranking across thresholds. Recall uses each
+detector's validation threshold.</div>
+<table>
+  <tr><th>Detector</th><th>AP copies</th><th>AP neighbours</th><th>Recall copies</th><th>Recall neighbours</th></tr>
+  <tr><td>pHash, τ = 8 (midterm rule)</td><td>72.5</td><td>18.5</td><td>68.3</td><td>3.3</td></tr>
+  <tr><td>pHash, τ tuned on neighbours</td><td>72.5</td><td>18.5</td><td>70.7</td><td>20.2</td></tr>
+  <tr><td>Midterm LR (frozen)</td><td>94.2</td><td>58.3</td><td>86.6</td><td>37.6</td></tr>
+  <tr><td>LR trained on copies</td><td>95.1</td><td>63.7</td><td>84.7</td><td>37.8</td></tr>
+  <tr><td>LR trained on neighbours</td><td>81.1</td><td>73.2</td><td>73.4</td><td>68.4</td></tr>
+  <tr><td>LR trained on both</td><td>93.7</td><td>69.6</td><td>93.5</td><td>64.4</td></tr>
+</table>
+</div>
+
+<p>The midterm hash rule found 3.3% of neighbour pairs. Its average precision dropped from 72.5 on copies to 18.5
+on neighbours, so the hash ranked neighbours badly and no threshold could fix it. A looser threshold found
+20.2% of them, but only 27.2% of the pairs it then flagged were real neighbours. The bit counts show why. An
+easy copy differed from its original in 1 of 64 pHash bits on average and a hard copy in 18. A frame
+0.5&nbsp;s later differed in 24, close to the 31 that separated different objects.</p>
+<p>The learned detectors trained on copies found about 38% of neighbour pairs. Training on neighbours
+raised this to 68.4% but cost 11 points of copy recall, and training on both reached 64.4%. The neighbour search
+also lost pairs before any detector saw them: it proposed 93.8% of copy pairs but only 73.3% of neighbour
+pairs.</p>
+
+<h2>4&nbsp;&nbsp; How long does a leaked frame help?</h2>
+<p>Each of 10 seeds held out one object per category. Three of that object's four clips held a test block of
+five consecutive frames at one end of the clip, giving 150 test frames per seed. The fourth clip held no test
+frames and supplied the other-session leak. Every training set had 300 frames per category from the other four
+objects plus one leaked block of five frames per test clip, 3,150 frames in all. In the clean set the leaked
+block came from other objects of the same category. In the other sets it held edited copies of the test frames,
+five frames of the same clip whose nearest frame lay 0.5, 1, 2.5, 5 or 10&nbsp;s beyond the test block, or five
+frames from the reserved session. Training size and class counts were the same in every condition.</p>
+<p>Because the test frames and the leaked frames each form one block, no leaked frame sits closer than the stated
+gap to any test frame of its clip. Inflation is accuracy minus clean accuracy. Intervals come from 1,000 bootstrap
+resamples of test clips.</p>
+
+<div class="keep">
+<div class="tcap"><b>Table 2.</b> Accuracy in percent (mean ± sample standard deviation over 10 seeds) and inflation
+over clean in percentage points with a 95% clip-level interval.</div>
+<table>
+  <tr><th>Leaked block</th><th>RF accuracy</th><th>RF inflation</th><th>SVM accuracy</th><th>SVM inflation</th></tr>
+  <tr><td>Clean (other objects)</td><td>37.9 ± 5.5</td><td>–</td><td>31.1 ± 4.3</td><td>–</td></tr>
+  <tr><td>Easy edited copies</td><td>97.7 ± 1.1</td><td>+59.9 [55.8, 63.9]</td><td>88.1 ± 2.9</td><td>+57.0 [54.0, 59.9]</td></tr>
+  <tr><td>Hard edited copies</td><td>74.7 ± 5.4</td><td>+36.9 [33.6, 40.3]</td><td>66.7 ± 2.7</td><td>+35.6 [32.4, 38.9]</td></tr>
+  <tr><td>Same clip, 0.5 s gap</td><td>56.9 ± 5.2</td><td>+19.1 [16.2, 21.9]</td><td>48.9 ± 4.7</td><td>+17.7 [14.5, 20.7]</td></tr>
+  <tr><td>Same clip, 1 s gap</td><td>54.0 ± 6.5</td><td>+16.1 [13.3, 19.4]</td><td>47.7 ± 4.2</td><td>+16.6 [13.5, 19.7]</td></tr>
+  <tr><td>Same clip, 2.5 s gap</td><td>48.9 ± 5.7</td><td>+11.0 [8.3, 13.7]</td><td>45.6 ± 5.2</td><td>+14.5 [11.6, 17.5]</td></tr>
+  <tr><td>Same clip, 5 s gap</td><td>49.7 ± 7.3</td><td>+11.8 [8.8, 14.7]</td><td>45.5 ± 5.0</td><td>+14.3 [11.8, 17.3]</td></tr>
+  <tr><td>Same clip, 10 s gap</td><td>48.8 ± 5.4</td><td>+10.9 [8.5, 13.7]</td><td>45.2 ± 4.7</td><td>+14.1 [11.1, 17.3]</td></tr>
+  <tr><td>Same object, other session</td><td>40.0 ± 5.7</td><td>+2.1 [0.1, 4.3]</td><td>36.6 ± 4.3</td><td>+5.5 [3.1, 7.7]</td></tr>
+</table>
+</div>
+
+<h3>The clean score is low on purpose</h3>
+<p>Clean accuracy was 37.9% for RF and 31.1% for SVM. Each test object was unseen in training and the features
+are small and hand-made, so the classifier had to recognise a new cup or a new ball from its shape and colour
+alone. This is the honest score for the task. The question here is how far leakage lifts it.</p>
+
+<h3>The gain fades fast, then stops</h3>
+<p>Easy copies lifted RF to 97.7%, a gain of 59.9 points. A neighbour 0.5&nbsp;s away added 19.1 points, about
+a third as much. The gain fell to 16.1 points at 1&nbsp;s and 11.0 at 2.5&nbsp;s, and then barely moved: it was
+still 10.9 at 10&nbsp;s. I fitted <span class="eq">c + a·2<sup>−t/h</sup></span> to the five same-clip gaps
+(Figure 2). For RF the half-life <span class="eq">h</span> was 0.59&nbsp;s [0.34, 1.04] and the floor
+<span class="eq">c</span> was 11.1 points [8.7, 13.4], with R² = 0.97. The SVM gave a half-life of 0.74&nbsp;s, with
+a much wider interval [0.27, 5.17], and a floor of 14.1 points. Frames from another session added only 2.1 points
+for RF and 5.5 for SVM.</p>
+
+<figure>
+  <img src="../../figures/hl_curve.png" alt="Accuracy inflation against the gap in seconds for random forest and linear SVM, with the fitted decay curve">
+  <figcaption><b>Figure 2.</b> Inflation over clean against the gap between the test block and the nearest leaked
+  frame. Bars are 95% clip-level intervals. The curve is the fitted decay; the faint part before 0.5&nbsp;s is
+  extrapolated. Copies are shown at a gap of zero, and the grey line marks the other-session gain.</figcaption>
+</figure>
+
+<p>The pair scores suggest where the floor comes from. Frames 10&nbsp;s apart had a HOG cosine similarity of
+0.65, close to the 0.61 between different objects. Their colour histograms still overlapped by 0.54, against
+0.25 for different objects and 0.18 for the same object in another session. Within a clip the background, the
+lighting and the hand stay the same while the object turns. The floor fits a classifier that matches those
+shared conditions as well as the object, although I did not test this directly by masking the background.</p>
+
+<h2>5&nbsp;&nbsp; How much does an audit remove?</h2>
+<p>Each audit compared every leaked frame with every test frame. It replaced each leaked frame that it linked to
+a test frame with a clean frame of the same category, so the training size stayed fixed. I tested the midterm
+pHash rule and the midterm LR, both frozen, and the LR trained on neighbours.</p>
+
+<div class="keep">
+<div class="tcap"><b>Table 3.</b> RF inflation left after each audit, in percentage points, with the share of the
+original gain removed in brackets. "None" means the gain did not fall. The share is left out for the other session
+because that gain was only 2.1 points.</div>
+<table>
+  <tr><th>Leaked block</th><th>No audit</th><th>pHash, τ = 8</th><th>Midterm LR</th><th>LR on neighbours</th></tr>
+  <tr><td>Easy edited copies</td><td>+59.9</td><td>+0.3 (99.6%)</td><td>−0.1 (100%)</td><td>+19.4 (67.6%)</td></tr>
+  <tr><td>Hard edited copies</td><td>+36.9</td><td>+20.1 (45.6%)</td><td>+8.2 (77.8%)</td><td>+5.4 (85.4%)</td></tr>
+  <tr><td>Same clip, 0.5 s gap</td><td>+19.1</td><td>+19.6 (none)</td><td>+14.3 (24.8%)</td><td>+7.9 (58.7%)</td></tr>
+  <tr><td>Same clip, 1 s gap</td><td>+16.1</td><td>+16.5 (none)</td><td>+13.5 (16.5%)</td><td>+7.7 (52.1%)</td></tr>
+  <tr><td>Same clip, 2.5 s gap</td><td>+11.0</td><td>+10.8 (1.8%)</td><td>+10.1 (8.5%)</td><td>+7.3 (33.9%)</td></tr>
+  <tr><td>Same clip, 5 s gap</td><td>+11.8</td><td>+11.5 (2.3%)</td><td>+10.8 (8.5%)</td><td>+6.9 (41.8%)</td></tr>
+  <tr><td>Same clip, 10 s gap</td><td>+10.9</td><td>+11.2 (none)</td><td>+10.2 (6.7%)</td><td>+5.7 (48.2%)</td></tr>
+  <tr><td>Same object, other session</td><td>+2.1</td><td>+2.0</td><td>+1.7</td><td>+3.3</td></tr>
+</table>
+</div>
+
+<p>The hash removed 99.6% of the easy-copy gain and at most 2.3% of the gain at any same-clip gap. The midterm LR did slightly
+better on neighbours, removing a quarter of the 0.5&nbsp;s gain. The LR trained on neighbours removed the most,
+58.7% at 0.5&nbsp;s and 48.2% at 10&nbsp;s, but it let a third of the easy-copy gain through. No single
+detector handled both kinds well.</p>
+<p>Tracing individual test frames gives the same picture. In the 0.5&nbsp;s condition, 323 test frames were wrong
+with the clean training set and right with the leaky one. The hash never linked 95.7% of them to their leaked
+frame, the midterm LR missed 74.0% and the LR trained on neighbours missed 45.8%. All three missed every one of
+the 126 such frames in the other-session condition.</p>
+
+<h2>6&nbsp;&nbsp; Limitations and conclusion</h2>
+<p>All results come from one dataset at one resolution with hand-made features. A deep network might use
+neighbouring frames differently. The half-life rests on five gaps, and the SVM interval is wide. The edits
+were chosen by me and may not match how copies arise in practice. Each seed held out only one object per
+category, and the detector test pairs came from just 10 objects. The background explanation for the floor
+is a reading of the pair scores, not a tested cause.</p>
+<p>An audit built for copies let video leakage through almost untouched. A gap of a few seconds did not make
+frames safe either: within a clip the gain fell to about 11 points and stayed there. Only frames from another
+session behaved close to new data. For video datasets, splitting by session or by object is safer than any
+frame-level audit I tested. A follow-up should mask backgrounds to test the floor directly and repeat the
+experiment on a second video dataset.</p>
+
+<div class="notes">
+<p><sup>1</sup> Björn Barz and Joachim Denzler, “Do We Train on Test Data? Purging CIFAR of Near-Duplicates,”
+Journal of Imaging 6, no. 6 (2020), 41.</p>
+<p><sup>2</sup> Vincenzo Lomonaco and Davide Maltoni, “CORe50: a New Dataset and Benchmark for Continuous Object
+Recognition,” Proceedings of the 1st Annual Conference on Robot Learning, PMLR 78 (2017), 17–26.</p>
+<p><sup>3</sup> Navneet Dalal and Bill Triggs, “Histograms of Oriented Gradients for Human Detection,”
+Proceedings of CVPR (2005), 886–893.</p>
+</div>
+
+</body>
+</html>

@@ -87,6 +87,7 @@ The dataset itself is not redistributed in this repository.
 | `scripts/make_*.py` | tables, figures and the pipeline diagram |
 | `results/halflife/` | every number of the final experiments |
 | `report/final_section/` | written report of the image module |
+| `report/slides/` | presentation slides of the image module |
 | `report/video/` | explainer videos and the scripts that make them |
 
 ![Pipeline](figures/pipeline_diagram.png)
